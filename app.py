@@ -135,6 +135,34 @@ def delete_recipe(recipe_id):
         return jsonify({"error": "recipe not found"}), 404
     return "", 204
 
+@app.post("/register")
+def create_user():
+    data = request.get_json()
+    if not data or not data.get("username") or not data.get("email") or not data.get("password"):
+        return jsonify({"error": "username, email, and password are required"}), 400 
+    password_hash = generate_password_hash(data["password"])  
+    db = get_db()
+    try:
+        cur = db.execute(
+        "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)",
+        (data["username"], data["email"], password_hash),
+    )
+        db.commit()
+    except sqlite3.IntegrityError:
+        # this happens if username or email is not unique
+        return jsonify({"error": "username or email already in use"}), 409    
+    return (
+    jsonify(
+        {
+            "id": cur.lastrowid,
+            "username": data["username"],
+            "email": data["email"],
+        }
+    ),
+    201,
+)
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
