@@ -162,6 +162,32 @@ def create_user():
     201,
 )
 
+@app.post("/login")
+def get_user():
+    data = request.get_json()
+    if not data or not data.get("username") or not data.get("password"):
+        return jsonify({"error": "username and password are required"}), 400 
+    db = get_db()
+    cur = db.execute(
+        "SELECT * FROM users WHERE username = ?",
+        (data["username"],),  # note the comma → this makes it a 1‑item tuple
+    )
+    user = cur.fetchone()
+
+    if user is None:
+        return jsonify({"error": "invalid credentials"}), 401
+
+    g2g = check_password_hash(user["password_hash"], data["password"])
+    if not g2g:
+        return jsonify({"error": "invalid credentials"}), 401      
+
+    return(jsonify({"id": user["id"],
+                    "username": user["username"]}), 200)
+
+
+    db.commit()
+
+ 
 
 
 if __name__ == "__main__":
