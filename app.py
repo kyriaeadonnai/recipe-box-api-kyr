@@ -9,6 +9,14 @@ import sqlite3
 
 from flask import Flask, g, jsonify, request
 
+from werkzeug.security import generate_password_hash, check_password_hash
+
+def hash_password(plain_password: str) -> str:
+    return generate_password_hash(plain_password)
+
+def verify_password(stored_hash: str, candidate_password: str) -> bool:
+    return check_password_hash(stored_hash, candidate_password)
+
 DATABASE = "recipes.db"
 
 app = Flask(__name__)
@@ -130,3 +138,5 @@ def delete_recipe(recipe_id):
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+
